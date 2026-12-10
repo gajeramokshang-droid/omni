@@ -1,0 +1,25 @@
+[build]
+  # The deployable site is the Vite + React app in frontend/ (npm, package-lock.json).
+  base = "frontend"
+  # Install from the lockfile first (incl. devDependencies: tsc, vite) so the
+  # build works even when dependencies are not pre-installed.
+  command = "npm ci --include=dev && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 requires Node ^20.19 || >=22.12
+  NODE_VERSION = "22"
+
+# The production build uses Vite `base: '/static/'` (set for serving via Django),
+# so asset URLs are /static/... while files live at the root of dist/.
+# Mirror the nginx `location /static/` alias.
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200
+
+# Client-side routing (BrowserRouter) fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
